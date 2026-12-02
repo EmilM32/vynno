@@ -124,11 +124,9 @@ UI copy lives in `messages/en.json` and `messages/pl.json` and is compiled by Pa
 - **Switcher:** Settings → Language
 - **Add a language:** add the tag to `project.inlang/settings.json` and create `messages/<tag>.json` with the same keys
 
-See [ADR-0007](./docs/adr/0007-i18n-paraglide.md).
-
 ## Storybook
 
-Reusable components (primitives, shell chrome, prop-driven widgets) have colocated `*.stories.svelte` files. Run `npm run storybook` and switch Dark / Light / Deep Dark from the toolbar. Page assemblies (`*View.svelte`) are out of scope — Playwright covers those. Decision: [ADR-0016](./docs/adr/0016-storybook-workshop.md).
+Reusable components (primitives, shell chrome, prop-driven widgets) have colocated `*.stories.svelte` files. Run `npm run storybook` and switch Dark / Light / Deep Dark from the toolbar. Page assemblies (`*View.svelte`) are out of scope — Playwright covers those.
 
 ## Documentation
 

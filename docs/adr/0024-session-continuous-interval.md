@@ -8,7 +8,7 @@
 
 Sessions had a live `paused` state plus `pausedMs` / `pausedAt` accounting. A row could span a wall-clock range that included unpaid gaps, so Logs showed e.g. `09:00 - 12:00` with a duration of 2h. After using that for a few days, the product default is: a break is **stop, then start a new session**.
 
-Restart-from-recent was already a new `POST /sessions`. After stop, the Timer draft keeps the last note/project/ticket/activity. Logs Grouped layout ([0023-logs-grouped-view.md](./0023-logs-grouped-view.md)) already sums same-ticket (else same project+note) sessions within a day.
+Restart-from-recent was already a new `POST /sessions`. After stop, the Timer draft keeps the last note/project/ticket/activity. Logs Grouped layout already sums same-ticket (else same project+note) sessions within a day.
 
 ## Decision
 
@@ -48,4 +48,3 @@ Companion API: vynno-api ADR-0005 amendment (2026-09-10) and migration `00010_dr
 - [../domain-model.md](../domain-model.md)
 - [../api-contract.md](../api-contract.md)
 - [../screens-and-flows.md](../screens-and-flows.md)
-- [0023-logs-grouped-view.md](./0023-logs-grouped-view.md)

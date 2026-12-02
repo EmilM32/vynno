@@ -6,7 +6,7 @@
 
 ## Context
 
-Running the Storybook workshop ([0016](./0016-storybook-workshop.md)) made the shape of `src/lib/components/` obvious: almost everything in it is a composed component (`ProjectRow`, `LogRow`, shell chrome). The atomic layer barely existed — `ui/` held only `Dialog`, `ConfirmDialog`, and `ActivityChip`.
+Running the Storybook workshop made the shape of `src/lib/components/` obvious: almost everything in it is a composed component (`ProjectRow`, `LogRow`, shell chrome). The atomic layer barely existed — `ui/` held only `Dialog`, `ConfirmDialog`, and `ActivityChip`.
 
 Buttons were therefore hand-written at every call site. Measured across `src/`:
 
@@ -20,7 +20,7 @@ The `.press` gaps were **categorical, not random**: 100% of bordered-secondary b
 
 Alongside that, one visual role shipped with divergent tokens — `hover:bg-primary-container` (9 sites) vs `hover:bg-primary-fixed-dim` (5), `disabled:opacity-40|50|60|70`, twelve padding permutations — plus two outright bugs: `SideNav`'s CTA used `text-background` instead of `text-on-primary`, and `CurrentFocus`'s CTA link had no `focus-ring` at all.
 
-[design-system.md](../design-system.md) §8 already _declared_ this inventory ("Primary button", "Ghost / secondary button", "Text input", "Status dot", "KPI card"). The code never built it, and [0001](./0001-frontend-stack.md) had warned: _"Tailwind can encourage one-off utility soup; mitigate with design tokens and small presentational components."_
+[design-system.md](../design-system.md) §8 already _declared_ this inventory ("Primary button", "Ghost / secondary button", "Text input", "Status dot", "KPI card"). The code never built it, even though Tailwind encourages one-off utility soup unless mitigated with design tokens and small presentational components.
 
 ## Decision
 
@@ -65,8 +65,5 @@ Alongside that, one visual role shipped with divergent tokens — `hover:bg-prim
 
 ## Related
 
-- [0016-storybook-workshop.md](./0016-storybook-workshop.md)
-- [0003-design-system-source.md](./0003-design-system-source.md)
 - [../design-system.md](../design-system.md) §8
 - [../motion.md](../motion.md)
-- [0018-atomic-ui-layer.md](./0018-atomic-ui-layer.md) — form, metric, and mark primitives that followed this one

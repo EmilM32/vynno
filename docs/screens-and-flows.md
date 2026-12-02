@@ -21,7 +21,7 @@ Each primary route is one responsive page (mobile + desktop).
 | `/projects`      | Project management                                                                        |
 | `/projects/[id]` | Per-project time dossier                                                                  |
 | `/login`         | Sign in / register / forgot password (no app chrome)                                      |
-| _(no route)_     | Chrome-less error card (404 / 5xx) — [adr/0019-error-pages.md](./adr/0019-error-pages.md) |
+| _(no route)_     | Chrome-less error card (404 / 5xx)                                                        |
 
 ---
 
@@ -31,7 +31,7 @@ Each primary route is one responsive page (mobile + desktop).
 
 - Fixed left **sidebar** (~240px): brand, primary nav, session chip (idle = “Start New Session”; live = status + elapsed + project/note), profile footer
 - Main content offset by sidebar width
-- Collapsible to a 72px **icon rail** (click the sidebar's right border, where a handle appears on hover level with the logo, or ⌘B / Ctrl+B). The rail keeps every control: session tile (live dot + elapsed, or a play button), nav icons, Commands, avatar; labels show as tooltips. Remembered per device ([ADR-0029](./adr/0029-sidebar-rail.md))
+- Collapsible to a 72px **icon rail** (click the sidebar's right border, where a handle appears on hover level with the logo, or ⌘B / Ctrl+B). The rail keeps every control: session tile (live dot + elapsed, or a play button), nav icons, Commands, avatar; labels show as tooltips. Remembered per device
 
 ### Mobile
 
@@ -100,7 +100,7 @@ Not built on this screen: desktop Quick Command panel. See [open.md](./open.md).
 3. **Active Projects** — horizontal cards: color, name, optional progress %, week hours → `/projects/[id]`
 4. **Weekly Overview** — bar chart Mon–Sun. Empty week: “Not enough data yet”. Sub-hour week: Y axis in minutes
 5. **Recent Logs** — compact list + restart (disabled while live). On mobile this block sits after Current Focus, before Active Projects / Weekly Overview
-6. **Last 12 months** — year heatmap from `/stats/days`, shaded against the daily target, with current streak, best streak, active days, and total. Weekends off do not break a streak. The squares scale with the card (about 10–24px); narrower screens scroll the grid horizontally, starting at the newest week, with the weekday labels pinned left. Decision: [adr/0027](./adr/0027-year-heatmap-streaks.md)
+6. **Last 12 months** — year heatmap from `/stats/days`, shaded against the daily target, with current streak, best streak, active days, and total. Weekends off do not break a streak. The squares scale with the card (about 10–24px); narrower screens scroll the grid horizontally, starting at the newest week, with the weekday labels pinned left
 
 ### 3.3 Logs (`/logs`)
 
@@ -113,21 +113,17 @@ Not built on this screen: desktop Quick Command panel. See [open.md](./open.md).
 7. Add entry / Edit session: form dialog (note, project, activity, ticket, times). Delete: confirm dialog
 8. **Export** (header, next to Add entry): a dialog that first loads the rest of the filtered range, then offers **Entries CSV**, **Entries JSON** and **Timesheet CSV** (projects × days in hours, with totals; only for a date range of up to 62 days). It exports exactly the list's rows under the current search and filters, never the live session. Columns are stable snake_case (`date,start,end,duration_minutes,duration_hours,project,project_code,activity,ticket,note,started_at,ended_at`). CSV is RFC 4180 with a UTF-8 BOM; text starting with `= + - @` gets a leading `'` so a spreadsheet does not run it. Files are named `vynno-entries-<from>_<to>.csv` (or `…-all-<today>`).
 
-Decision: [adr/0022-logs-filters.md](./adr/0022-logs-filters.md), [adr/0023-logs-grouped-view.md](./adr/0023-logs-grouped-view.md).
-
 ### 3.4 Insights (`/insights`)
 
 1. Header + range control: prev / civil-date label / next, Week | 2 weeks | Month, Custom
 2. Custom: dialog with From / To `DatePicker`s. Prev/next shift the active grain; next is disabled on the current window. Range is view-local (resets to the current week on leave).
-3. Time by Project donut (centre total). The header shows the change vs the same span of the previous period (`▲ +1.5h vs previous period`); no KPI row ([adr/0021](./adr/0021-insights-range.md) §5, §8)
+3. Time by Project donut (centre total). The header shows the change vs the same span of the previous period (`▲ +1.5h vs previous period`); no KPI row
 4. Time by Activity bar — unlabeled sessions are **Unassigned** so bars match the donut; omit buckets that would display as `0s` or `0%` (`formatCompact` floors sub-seconds)
-5. Timeline card — when time was logged. Toggle Days | Projects | Rhythm and Working hours | 24h. Sessions split at local midnight; the live session grows to now. Ranges over 62 days show Rhythm only ([adr/0028](./adr/0028-insights-timeline.md))
+5. Timeline card — when time was logged. Toggle Days | Projects | Rhythm and Working hours | 24h. Sessions split at local midnight; the live session grows to now. Ranges over 62 days show Rhythm only
 6. Activity Breakdown table — same Unassigned rows per project; same visibility filter
 7. Mobile: grain + civil label on one line; the donut card is at least 16rem and grows (legend capped at six projects plus Other) so the ring stays visible. Activity height follows content and uses the same cap. Desktop `lg`: the row is at least `h-96`.
 
 8. Data: a range that includes today is computed from loaded sessions (drained to the previous window, and at least 7 days before the range for the timeline). A past range reads `/stats/days` unless its sessions are already loaded, so going back a year is one request; the timeline reads that range's sessions with `GET /sessions?from&to`. While totals load, the charts dim and "Loading totals…" shows.
-
-Decision: [adr/0021-insights-range.md](./adr/0021-insights-range.md), [adr/0028-insights-timeline.md](./adr/0028-insights-timeline.md).
 
 ### 3.5 Settings (`/settings`)
 
@@ -159,7 +155,7 @@ Profile, activity types, daily target, and default project sync to the account. 
 | Active row   | Edit, Archive, Delete (if zero sessions and not last active) |
 | Archived row | Restore, Delete (if zero sessions)                           |
 
-Rules: [domain-model.md](./domain-model.md) §4.1 and [adr/0006-project-lifecycle.md](./adr/0006-project-lifecycle.md).
+Rules: [domain-model.md](./domain-model.md) §4.1.
 
 ### 3.6b Project view (`/projects/[id]`)
 
@@ -269,5 +265,3 @@ A break is stop, then start again (new session). There is no pause. Grouped logs
 - Shared `(app)/+layout.svelte` for shell. `/login` sits outside that group.
 - Route pages thin; feature UI in `*View.svelte` components.
 - One responsive page per route; CSS breakpoints, not `/m/` vs `/desktop/` trees.
-
-See [adr/0005-routing-and-app-shell.md](./adr/0005-routing-and-app-shell.md).

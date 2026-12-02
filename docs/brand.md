@@ -64,7 +64,7 @@ Settings → **About Vynno** is the in-app home for pronunciation and meaning. I
 
 ## Public rename checklist
 
-How to change the **user-facing** name. This is not a git-repo rename. Decision: [ADR-0009](./adr/0009-product-name.md).
+How to change the **user-facing** name. This is not a git-repo rename.
 
 1. Update this file first (name, pronunciation, tagline, one-liner, spelling).
 2. `messages/en.json` — `app_name`, `title_app`, Settings About strings (`settings_about_*`).
@@ -73,6 +73,5 @@ How to change the **user-facing** name. This is not a git-repo rename. Decision:
 5. Root `README.md` and `docs/README.md` headings.
 6. `AGENTS.md` opener.
 7. `e2e/navigation.spec.ts` — shell brand assertion.
-8. Amend [ADR-0009](./adr/0009-product-name.md) if the decision changed. Do not invent a new ADR number for a copy-only rename.
 
 Leave `--dt-*` tokens alone. After copy edits: `npm run check`, `npm test`, and at least the navigation + settings e2e projects.

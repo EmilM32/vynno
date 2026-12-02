@@ -6,7 +6,7 @@
 
 ## Context
 
-Each tab holds its own `SessionStore` ([0004-state-and-data-strategy.md](./0004-state-and-data-strategy.md)). The store learned about writes only from its own tab. Stopping a session on a phone, or in a second tab, left the laptop tab showing a running timer. Pressing Stop there hit `409 invalid_transition` and showed "Failed to stop" for a session that was, in fact, stopped. Before this change, the visibility listener only re-synced the clock.
+Each tab holds its own `SessionStore`. The store learned about writes only from its own tab. Stopping a session on a phone, or in a second tab, left the laptop tab showing a running timer. Pressing Stop there hit `409 invalid_transition` and showed "Failed to stop" for a session that was, in fact, stopped. Before this change, the visibility listener only re-synced the clock.
 
 ## Decision
 

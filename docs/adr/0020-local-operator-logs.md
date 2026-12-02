@@ -59,5 +59,4 @@ vynno-api already chose structured stdout and no third-party error service.
 ## Related
 
 - [0014-local-production-spa.md](./0014-local-production-spa.md)
-- [0019-error-pages.md](./0019-error-pages.md) — `handleError` still returns Kit’s `message`; production 5xx also emit a JSON line
 - [../local-production.md](../local-production.md)

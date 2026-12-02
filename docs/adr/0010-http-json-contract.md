@@ -37,7 +37,5 @@ The UI talks to vynno-api over HTTP. Domain types stay UI-facing. Wire JSON is a
 
 ## Related
 
-- [0002-frontend-only-separation.md](./0002-frontend-only-separation.md)
-- [0004-state-and-data-strategy.md](./0004-state-and-data-strategy.md)
 - [0011-ssr-session-state.md](./0011-ssr-session-state.md)
 - [../api-contract.md](../api-contract.md)

@@ -14,7 +14,7 @@ Three things did make a naive policy risky:
 
 - SvelteKit injects an inline hydration script on every SSR render.
 - `src/app.html` has one hand-written inline script — the anti-FOUC theme bootstrap.
-- `src/error.html` ([0019](./0019-error-pages.md)) is a standalone shell with two inline `<script>` blocks and a large inline `<style>`. It is served outside the normal render path, so nothing hashes it.
+- `src/error.html` is a standalone shell with two inline `<script>` blocks and a large inline `<style>`. It is served outside the normal render path, so nothing hashes it.
 
 ## Decision
 
@@ -61,6 +61,5 @@ Three things did make a naive policy risky:
 ## Related
 
 - [0014-local-production-spa.md](./0014-local-production-spa.md) — Caddy + adapter-node topology
-- [0019-error-pages.md](./0019-error-pages.md) — `error.html`, the reason CSP stays off the edge
 - [0012-env-origins.md](./0012-env-origins.md) — same-origin `/v1` BFF
 - [../local-production.md](../local-production.md) — Caddyfile edits need `scripts/stop` then `scripts/start`

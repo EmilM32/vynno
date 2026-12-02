@@ -44,7 +44,7 @@ Flat. Depth is a lighter surface plus a 1px border, never a shadow.
 
 ## Recipes
 
-These are composed in place, not extracted ([ADR-0018](../adr/0018-atomic-ui-layer.md)): padding and header splits vary too much to own. Copy the recipe, then change only the layout.
+These are composed in place, not extracted: padding and header splits vary too much to own. Copy the recipe, then change only the layout.
 
 **Card**
 

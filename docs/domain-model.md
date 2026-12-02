@@ -74,7 +74,7 @@ Sessions carry `projectId` + `note` (and optional `ticketId` / `activityTypeId`)
 | `progressPercent` | number? | Optional 0–100; set in project create/edit; shown on Dashboard cards                                                                                                |
 | `isArchived`      | boolean | Hide from pickers; still resolvable via `getProject` for log history                                                                                                |
 
-**Lifecycle** (full rules: [adr/0006-project-lifecycle.md](./adr/0006-project-lifecycle.md)):
+**Lifecycle**:
 
 - **Active** projects appear in Timer/Settings pickers and default `listProjects()`.
 - **Archive** soft-hides; **restore** brings back.

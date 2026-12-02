@@ -80,7 +80,7 @@ Sizes: `md` (40px, default — dialogs, login, standalone forms) and `sm` (32px 
 
 ## Select
 
-One choice from fixed options. Same sizes as `Input` (`sm` | `md`). On a fine pointer it is a themed button + listbox (APG select-only combobox: focus stays on the trigger, arrows / Home / End / typeahead move, Enter / Space / Tab commit, Escape closes without closing a surrounding `Dialog`). On a coarse pointer it renders the native `<select>`, so phones keep the OS picker. Both look the same closed. Decision: [ADR-0032](../adr/0032-custom-select.md).
+One choice from fixed options. Same sizes as `Input` (`sm` | `md`). On a fine pointer it is a themed button + listbox (APG select-only combobox: focus stays on the trigger, arrows / Home / End / typeahead move, Enter / Space / Tab commit, Escape closes without closing a surrounding `Dialog`). On a coarse pointer it renders the native `<select>`, so phones keep the OS picker. Both look the same closed.
 
 Props: `options` (`{ value, label, disabled? }[]`), `bind:value` or `value` + `onchange(value)` (receives the string, not an event), `size`, `id`, `name` (submits through a hidden input), `disabled`, `aria-label` (only without a `Field` / `<label for>`), `data-testid`, `class` (layout only), and an optional `option` snippet for row content — a colour dot, an icon — rendered in the list and on the trigger. There are no `<option>` children.
 
@@ -109,7 +109,7 @@ A colour → SwatchPicker (via its domain wrapper).
 
 ## DatePicker
 
-A date (`mode="date"`, default, value `YYYY-MM-DD`) or a date and time (`mode="datetime"`, value `YYYY-MM-DDTHH:MM`, host-local) — the same strings as a native `input type="date" | "datetime-local"`, so `isoToDatetimeLocal` / `datetimeLocalToIso` and the range validators work unchanged. Never write `Input type="date"` or `type="datetime-local"`. On a fine pointer it is a field-shaped trigger and a calendar popover (APG date picker dialog: focus moves into the grid, arrows / Home / End / PageUp / PageDown move, Enter picks, Escape closes without closing a surrounding `Dialog`). On a coarse pointer it renders the native input, so phones keep the OS picker. Decision: [ADR-0033](../adr/0033-date-picker.md).
+A date (`mode="date"`, default, value `YYYY-MM-DD`) or a date and time (`mode="datetime"`, value `YYYY-MM-DDTHH:MM`, host-local) — the same strings as a native `input type="date" | "datetime-local"`, so `isoToDatetimeLocal` / `datetimeLocalToIso` and the range validators work unchanged. Never write `Input type="date"` or `type="datetime-local"`. On a fine pointer it is a field-shaped trigger and a calendar popover (APG date picker dialog: focus moves into the grid, arrows / Home / End / PageUp / PageDown move, Enter picks, Escape closes without closing a surrounding `Dialog`). On a coarse pointer it renders the native input, so phones keep the OS picker.
 
 Props: `mode`, `bind:value` or `value` + `onchange(value)` (receives the string, not an event), `min` / `max` (same format as `value`; days outside cannot be picked), `size` (`sm` | `md`, as `Input`), `id`, `name` (submits through a hidden input), `disabled`, `aria-label` (only without a `Field` / `<label for>`), `data-testid`, `class` (layout only).
 
@@ -122,7 +122,7 @@ Props: `mode`, `bind:value` or `value` + `onchange(value)` (receives the string,
 </Field>
 ```
 
-Like `Select`, the panel is a `popover="manual"` in the top layer with no enter animation. Ranges are two pickers (From / To), not one range calendar — see the rejected options in ADR-0033. In e2e, use `setDate` / `expectDate` / `dateValue` from `e2e/helpers.ts`, never `.fill()`.
+Like `Select`, the panel is a `popover="manual"` in the top layer with no enter animation. Ranges are two pickers (From / To), not one range calendar. In e2e, use `setDate` / `expectDate` / `dateValue` from `e2e/helpers.ts`, never `.fill()`.
 
 ## SwatchPicker
 

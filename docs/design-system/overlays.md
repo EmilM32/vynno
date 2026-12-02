@@ -1,6 +1,6 @@
 # Overlays and disclosure
 
-`Dialog`, `ConfirmDialog`, `Drawer`, `Menu` + `MenuItem`, `Disclosure` in `src/lib/components/ui/`. Decision for phones: [ADR-0030](../adr/0030-mobile-drawer.md).
+`Dialog`, `ConfirmDialog`, `Drawer`, `Menu` + `MenuItem`, `Disclosure` in `src/lib/components/ui/`.
 
 ## Which one?
 
@@ -139,7 +139,7 @@ Behaviour the primitive owns — do not re-add it: closes on an item, on Escape 
 {/if}
 ```
 
-A `role="menu"` outside `Menu.svelte` / `MenuItem.svelte` fails `primitives.guard.test.ts`. The Timer note suggestions are a `listbox`, not a menu — focus stays in the input — and stay in `NoteSuggestions`. Decision: [ADR-0031](../adr/0031-menu-primitive.md).
+A `role="menu"` outside `Menu.svelte` / `MenuItem.svelte` fails `primitives.guard.test.ts`. The Timer note suggestions are a `listbox`, not a menu — focus stays in the input — and stay in `NoteSuggestions`.
 
 ## Disclosure
 

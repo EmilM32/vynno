@@ -4,6 +4,7 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import { formatStoppedDuration } from '$lib/time/duration';
 	import { setDayStackContext } from './day-stack-context';
+	import { observeResize } from './resize-batch';
 
 	/** Cards that peek out behind the top one when the day is stacked (ADR-0035). */
 	const DEPTH = 2;
@@ -51,34 +52,50 @@
 		}
 	});
 
-	/** Writes each row's stack position as CSS variables; the transforms live in the stylesheet. */
-	function measure(node: HTMLElement) {
+	/**
+	 * Reads the day's geometry and returns the writes: each row's stack position as CSS
+	 * variables (the transforms live in the stylesheet).
+	 */
+	function measure(node: HTMLElement): () => void {
 		const items = [...node.children] as HTMLElement[];
-		full = node.offsetHeight;
-		for (const [c, el] of items.entries()) {
-			if (c === 0) topHeight = el.offsetHeight;
-			el.style.setProperty('--k', String(Math.min(c, DEPTH)));
-			el.style.setProperty('--i', String(Math.min(c, DEPTH + 1)));
-			el.style.setProperty('--o', String(OPACITY[c] ?? 0));
-			el.style.setProperty('--bottom', `${el.offsetTop + el.offsetHeight}px`);
-			el.style.zIndex = String(items.length - c);
-		}
+		const bottoms = items.map((el) => el.offsetTop + el.offsetHeight);
+		const nextFull = node.offsetHeight;
+		const nextTop = items[0]?.offsetHeight ?? 0;
+		return () => {
+			full = nextFull;
+			topHeight = nextTop;
+			for (const [c, el] of items.entries()) {
+				el.style.setProperty('--k', String(Math.min(c, DEPTH)));
+				el.style.setProperty('--i', String(Math.min(c, DEPTH + 1)));
+				el.style.setProperty('--o', String(OPACITY[c] ?? 0));
+				el.style.setProperty('--bottom', `${bottoms[c]}px`);
+				el.style.zIndex = String(items.length - c);
+			}
+		};
 	}
 
+	/**
+	 * Measures only from the shared resize pass (`resize-batch.ts`), never right after a DOM
+	 * change: re-observing the rows is enough. Measuring in the MutationObserver forced a
+	 * layout per day on every Logs filter.
+	 */
 	function stackRows(node: HTMLElement) {
-		const ro = new ResizeObserver(() => measure(node));
+		const read = () => measure(node);
+		let releases: (() => void)[] = [];
+		const release = () => {
+			for (const r of releases) r();
+			releases = [];
+		};
 		const observe = () => {
-			ro.disconnect();
-			ro.observe(node);
-			for (const el of node.children) ro.observe(el);
-			measure(node);
+			release();
+			releases = [node, ...node.children].map((el) => observeResize(el, read));
 		};
 		observe();
 		const mo = new MutationObserver(observe);
 		mo.observe(node, { childList: true });
 		return () => {
-			ro.disconnect();
 			mo.disconnect();
+			release();
 		};
 	}
 

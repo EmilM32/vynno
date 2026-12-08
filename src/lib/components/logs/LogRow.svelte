@@ -17,6 +17,7 @@
 		sessionElapsedMs
 	} from '$lib/time/duration';
 	import type { TimeSession } from '$lib/types/domain';
+	import { observeResize } from './resize-batch';
 
 	const sessionStore = useSession();
 
@@ -56,17 +57,19 @@
 	let noteExpanded = $state(false);
 	let noteOverflows = $state(false);
 
+	/**
+	 * Measures only from the shared resize pass (`resize-batch.ts`), which reads every row
+	 * before writing any; observing again when a new note re-runs this attachment re-measures.
+	 * A sync read here, and an observer per row, forced a layout per row on every Logs filter.
+	 */
 	function watchOverflow(node: HTMLElement) {
 		void session.note;
-		const measure = () => {
+		return observeResize(node, () => {
 			if (noteExpanded) return;
-			noteOverflows =
+			const overflows =
 				node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
-		};
-		measure();
-		const ro = new ResizeObserver(measure);
-		ro.observe(node);
-		return () => ro.disconnect();
+			return () => (noteOverflows = overflows);
+		});
 	}
 </script>
 

@@ -13,6 +13,16 @@
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));
 
 @layer base {
+	/*
+	 * The shell is an h-dvh column whose <main> scrolls, so a pull past its top chained to the
+	 * page: Android pull-to-refresh (mid-session reload) and the iOS whole-app rubber band.
+	 * Inner scrollers keep their own bounce.
+	 */
+	html,
+	body {
+		overscroll-behavior: none;
+	}
+
 	body {
 		@apply bg-surface font-sans text-body-md text-on-surface antialiased;
 		margin: 0;

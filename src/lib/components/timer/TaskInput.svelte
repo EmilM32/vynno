@@ -209,6 +209,7 @@
 				aria-controls={SUGGESTIONS_ID}
 				aria-activedescendant={activeSuggestionId}
 				autocomplete="off"
+				enterkeyhint={live ? 'done' : 'go'}
 				onkeydown={onKeydown}
 				onfocus={onNoteFocus}
 				oninput={onNoteInput}
@@ -275,6 +276,9 @@
 				disabled={locked}
 				onblur={onTicketBlur}
 				autocomplete="off"
+				autocapitalize="none"
+				autocorrect="off"
+				spellcheck="false"
 				list={TICKETS_ID}
 			/>
 			<datalist id={TICKETS_ID}>

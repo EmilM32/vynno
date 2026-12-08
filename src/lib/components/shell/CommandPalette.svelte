@@ -288,6 +288,10 @@
 					aria-autocomplete="list"
 					aria-label={m.command_palette_filter_aria()}
 					autocomplete="off"
+					autocapitalize="none"
+					autocorrect="off"
+					spellcheck="false"
+					enterkeyhint="go"
 				/>
 				<kbd
 					class="hidden rounded border border-outline-variant px-1.5 py-0.5 font-mono text-[10px] text-on-surface-variant sm:inline"

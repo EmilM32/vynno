@@ -197,8 +197,11 @@
 		opacity: var(--o);
 	}
 
-	.stack[data-stacked]:has(.hit:hover) .rows > :global(:first-child [data-testid='log-row']) {
-		border-color: var(--color-outline);
+	/* Gated: a tap leaves :hover stuck on touch, so the border would stay lit. */
+	@media (hover: hover) and (pointer: fine) {
+		.stack[data-stacked]:has(.hit:hover) .rows > :global(:first-child [data-testid='log-row']) {
+			border-color: var(--color-outline);
+		}
 	}
 
 	.chevron :global(button > *) {

@@ -7,12 +7,12 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import IconButton from '$lib/components/ui/IconButton.svelte';
+	import StatusDot from '$lib/components/ui/StatusDot.svelte';
 	import BrandMark from './BrandMark.svelte';
 	import { profileLabel } from '$lib/api/mappers/profile';
 	import ProfileAvatar from './ProfileAvatar.svelte';
-	import SessionChip from './SessionChip.svelte';
 	import { useSession } from '$lib/stores/session.svelte';
-	import { NAV_ITEMS, isNavActive, isProjectDossier } from './nav';
+	import { NAV_ITEMS, isNavActive } from './nav';
 	import { RailTooltip } from './rail-tooltip.svelte';
 
 	interface Props {
@@ -28,14 +28,21 @@
 	const prefsStore = usePrefs();
 	const sessionStore = useSession();
 	const tooltip = new RailTooltip();
-	const onTimer = $derived(isNavActive(page.url.pathname, '/timer'));
-	const onDossier = $derived(isProjectDossier(page.url.pathname));
-	const showSessionChip = $derived(!onTimer && (Boolean(sessionStore.activeSession) || !onDossier));
 	const toggleLabel = $derived(collapsed ? m.shell_sidebar_expand() : m.shell_sidebar_collapse());
-	const sessionTip = $derived(
-		sessionStore.activeSession
-			? `${m.timer_status_active()} · ${sessionStore.elapsedLabel}\n${sessionStore.activeProject?.name ?? m.common_unknown()}`
-			: m.nav_start_new_session()
+	const activeSession = $derived(sessionStore.activeSession);
+	const liveDetail = $derived.by(() => {
+		const projectName = sessionStore.activeProject?.name ?? m.common_unknown();
+		const note = activeSession?.note?.trim();
+		return note ? `${projectName} · ${note}` : projectName;
+	});
+	const liveTitle = $derived(
+		activeSession
+			? m.shell_session_chip_aria({
+					status: m.shell_session_recording(),
+					elapsed: sessionStore.elapsedLabel,
+					detail: liveDetail
+				})
+			: undefined
 	);
 	let commandsBtn: HTMLElement | undefined = $state();
 
@@ -45,6 +52,13 @@
 		return () => {
 			if (commandsBtn === node) commandsBtn = undefined;
 		};
+	}
+
+	function navTipText(href: string, label: string): string {
+		if (href === '/timer' && activeSession) {
+			return `${label} · ${sessionStore.elapsedLabel}\n${liveDetail}`;
+		}
+		return label;
 	}
 
 	/** Rail-only tooltip; expanded, the label is already on screen. */
@@ -86,41 +100,54 @@
 			</a>
 		</div>
 
-		{#if showSessionChip}
-			{#if collapsed}
-				<div
-					class="rail-swap mb-4 ml-3 flex w-12 justify-center"
-					{@attach railTip(() => sessionTip)}
-				>
-					<SessionChip compact />
-				</div>
-			{:else}
-				<div class="rail-swap mb-4 w-sidebar px-4">
-					<SessionChip />
-				</div>
-			{/if}
-		{/if}
-
 		<!-- Scrolls on short viewports (phone landscape) so the footer stays reachable (EMI-272). -->
 		<ul class="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto px-3">
 			{#each NAV_ITEMS as item (item.href)}
 				{const active = $derived(isNavActive(page.url.pathname, item.href))}
+				{const liveOnTimerRow = $derived(item.href === '/timer' && Boolean(activeSession))}
 				<li>
 					<a
 						href={resolve(item.href)}
+						title={liveOnTimerRow && !collapsed ? liveTitle : undefined}
 						class="focus-ring group flex items-center gap-3 rounded-DEFAULT border-l-2 px-3 py-2 whitespace-nowrap transition-colors duration-150 {active
 							? 'border-primary bg-surface-container-high text-primary'
-							: 'border-transparent text-on-surface-variant hover:bg-surface-variant hover:text-primary'}"
+							: liveOnTimerRow
+								? 'border-secondary bg-surface-container-low text-on-surface hover:bg-surface-variant'
+								: 'border-transparent text-on-surface-variant hover:bg-surface-variant hover:text-primary'}"
 						aria-current={active ? 'page' : undefined}
-						{@attach railTip(() => item.label())}
+						{@attach railTip(() => navTipText(item.href, item.label()))}
 					>
-						<Icon
-							name={item.icon}
-							size="lg"
-							fill={active}
-							class="shrink-0 transition-colors {active ? '' : 'group-hover:text-primary'}"
-						/>
+						<span class="relative inline-flex shrink-0 items-center justify-center">
+							<Icon
+								name={item.icon}
+								size="lg"
+								fill={active || liveOnTimerRow}
+								class="shrink-0 transition-colors {active
+									? ''
+									: liveOnTimerRow
+										? 'text-secondary'
+										: 'group-hover:text-primary'}"
+							/>
+							{#if liveOnTimerRow && collapsed}
+								<StatusDot tone="live" class="absolute -top-0.5 -right-0.5" />
+							{/if}
+						</span>
 						<span class="rail-label text-body-md font-medium">{item.label()}</span>
+						{#if liveOnTimerRow}
+							<span
+								class="rail-label ml-auto inline-flex items-center gap-1.5"
+								data-testid="shell-session-indicator"
+								aria-hidden="true"
+							>
+								<StatusDot tone="live" />
+								{#if !active}
+									<span
+										class="font-mono text-code-label text-secondary tabular-nums"
+										data-testid="shell-session-elapsed">{sessionStore.elapsedLabel}</span
+									>
+								{/if}
+							</span>
+						{/if}
 					</a>
 				</li>
 			{/each}
@@ -235,7 +262,7 @@
 
 	/*
 	 * The wide and rail forms swap; the incoming one fades in on the labels' timing. Only
-	 * during a toggle — first paint and route changes (the chip hides on Timer) stay still.
+	 * during a toggle — first paint and route changes stay still.
 	 */
 	.side-nav[data-gliding] .rail-swap {
 		transition: opacity calc(var(--duration-ui) * 0.6) var(--ease-out)

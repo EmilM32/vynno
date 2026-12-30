@@ -1,37 +1,48 @@
 import { expect, test } from '@playwright/test';
 import { desktopNav, login, spaGo, startSession, uniqueNote } from './helpers';
 
-test.describe('desktop session chip', () => {
+test.describe('desktop sidebar inline timer', () => {
 	test.use({ viewport: { width: 1280, height: 720 } });
 
-	test('idle chip is hidden on the project dossier', async ({ page }) => {
-		await login(page);
-		await page.goto('/projects');
-		await page.getByTestId('project-open').first().click();
-		await expect(page).toHaveURL(/\/projects\/[^/]+$/);
-		await expect(desktopNav(page).getByTestId('shell-session-chip')).toHaveCount(0);
-		await expect(page.getByTestId('project-start')).toBeVisible();
-	});
-
-	test('idle chip is a start link to the timer', async ({ page }) => {
+	test('nav items stay vertically anchored across routes and idle/live states', async ({
+		page
+	}) => {
 		await login(page);
 		await page.goto('/dashboard');
-		const chip = desktopNav(page).getByTestId('shell-session-chip');
-		await expect(chip).toBeVisible();
-		await expect(chip).toHaveText(/Start New Session/);
-		await chip.click();
-		await expect(page).toHaveURL(/\/timer$/);
-		await expect(desktopNav(page).getByTestId('shell-session-chip')).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+
+		const nav = desktopNav(page);
+		const dashboardLink = nav.getByRole('link', { name: 'Dashboard', exact: true });
+		const baseline = await dashboardLink.boundingBox();
+		expect(baseline).toBeTruthy();
+
+		await spaGo(page, 'Timer', '/timer');
+		const onTimer = await dashboardLink.boundingBox();
+		expect(onTimer?.y).toBe(baseline?.y);
+
+		await spaGo(page, 'Projects', '/projects');
+		await page.getByTestId('project-open').first().click();
+		await expect(page).toHaveURL(/\/projects\/[^/]+$/);
+		const onDossier = await dashboardLink.boundingBox();
+		expect(onDossier?.y).toBe(baseline?.y);
+		await expect(page.getByTestId('project-start')).toBeVisible();
+
+		await spaGo(page, 'Timer', '/timer');
+		await startSession(page, uniqueNote('anchor-live'));
+		await spaGo(page, 'Dashboard', '/dashboard');
+		const whileLive = await dashboardLink.boundingBox();
+		expect(whileLive?.y).toBe(baseline?.y);
 	});
 
-	test('live chip is hidden on timer and shows status off-page', async ({ page }) => {
-		const note = uniqueNote('chip-live');
+	test('live status embeds inside the Timer nav row off-page and hides duplicate clock on Timer', async ({
+		page
+	}) => {
+		const note = uniqueNote('timer-inline');
 		await startSession(page, note);
 
+		const nav = desktopNav(page);
 		await expect(page.getByTestId('timer-status')).toHaveText('ACTIVE');
-		await expect(desktopNav(page).getByTestId('shell-session-chip')).toHaveCount(0);
-		await expect(page.getByTestId('timer-elapsed')).toHaveText(/\d{2}:\d{2}:\d{2}/);
+		await expect(nav.getByTestId('shell-session-indicator')).toBeVisible();
+		await expect(nav.getByTestId('shell-session-elapsed')).toHaveCount(0);
 
 		const routes = [
 			['Dashboard', '/dashboard'],
@@ -42,50 +53,45 @@ test.describe('desktop session chip', () => {
 		] as const;
 		for (const [label, href] of routes) {
 			await spaGo(page, label, href);
-			const chip = desktopNav(page).getByTestId('shell-session-chip');
-			await expect(chip).toBeVisible();
-			await expect(page.getByTestId('shell-session-status')).toHaveText('ACTIVE');
-			await expect(page.getByTestId('shell-session-elapsed')).toHaveText(/\d{2}:\d{2}:\d{2}/);
-			await expect(chip).toContainText(note);
+			const timerLink = nav.getByRole('link', { name: 'Timer', exact: true });
+			await expect(timerLink.getByTestId('shell-session-elapsed')).toHaveText(/\d{2}:\d{2}:\d{2}/);
+			await expect(timerLink).toHaveAttribute('title', new RegExp(note));
 		}
 
 		await spaGo(page, 'Projects', '/projects');
 		await page.getByTestId('project-open').first().click();
 		await expect(page).toHaveURL(/\/projects\/[^/]+$/);
-		const dossierChip = desktopNav(page).getByTestId('shell-session-chip');
-		await expect(dossierChip).toBeVisible();
-		await expect(page.getByTestId('shell-session-status')).toHaveText('ACTIVE');
+		await expect(nav.getByTestId('shell-session-elapsed')).toHaveText(/\d{2}:\d{2}:\d{2}/);
 		await expect(page.getByTestId('page-header-description')).toHaveCount(0);
 
 		await spaGo(page, 'Timer', '/timer');
-		await expect(desktopNav(page).getByTestId('shell-session-chip')).toHaveCount(0);
+		await expect(nav.getByTestId('shell-session-elapsed')).toHaveCount(0);
+		await expect(nav.getByTestId('shell-session-indicator')).toBeVisible();
 		await expect(page.getByTestId('timer-status')).toHaveText('ACTIVE');
 	});
 
-	test('chip is desktop-only', async ({ page }) => {
-		await login(page);
-		await page.goto('/dashboard');
-		await expect(desktopNav(page).getByTestId('shell-session-chip')).toBeVisible();
+	test('inline sidebar timer is desktop-only', async ({ page }) => {
+		await startSession(page, uniqueNote('desktop-only'));
+		await spaGo(page, 'Dashboard', '/dashboard');
+		await expect(desktopNav(page).getByTestId('shell-session-elapsed')).toBeVisible();
 		await page.setViewportSize({ width: 390, height: 844 });
-		await expect(page.getByTestId('shell-session-chip')).toBeHidden();
-		await expect(page.getByRole('status', { name: 'No active session' })).toBeVisible();
+		await expect(desktopNav(page).getByTestId('shell-session-elapsed')).toBeHidden();
+		await expect(page.getByTestId('shell-live-chip')).toBeVisible();
 	});
 
-	test('active chip ticks elapsed and still opens the timer', async ({ page }) => {
-		const note = uniqueNote('chip-active');
+	test('active inline timer ticks elapsed and opens the timer', async ({ page }) => {
+		const note = uniqueNote('timer-ticks');
 		await startSession(page, note);
 		await expect(page.getByTestId('timer-status')).toHaveText('ACTIVE');
 
 		await spaGo(page, 'Insights', '/insights');
-		await expect(page.getByTestId('shell-session-status')).toHaveText('ACTIVE');
-		const first = await page.getByTestId('shell-session-elapsed').textContent();
-		await expect
-			.poll(async () => page.getByTestId('shell-session-elapsed').textContent(), { timeout: 3000 })
-			.not.toBe(first);
+		const elapsed = desktopNav(page).getByTestId('shell-session-elapsed');
+		const first = await elapsed.textContent();
+		await expect.poll(async () => elapsed.textContent(), { timeout: 3000 }).not.toBe(first);
 
-		await desktopNav(page).getByTestId('shell-session-chip').click();
+		await desktopNav(page).getByRole('link', { name: 'Timer', exact: true }).click();
 		await expect(page).toHaveURL(/\/timer$/);
-		await expect(desktopNav(page).getByTestId('shell-session-chip')).toHaveCount(0);
+		await expect(desktopNav(page).getByTestId('shell-session-elapsed')).toHaveCount(0);
 		await expect(page.getByTestId('timer-status')).toHaveText('ACTIVE');
 		await expect(page.getByRole('combobox', { name: 'Task description' })).toHaveValue(note);
 	});

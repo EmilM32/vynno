@@ -11,17 +11,17 @@ Route inventory, shell, and primary user flows. Named themes (`dark`, `light`, `
 
 Each primary route is one responsive page (mobile + desktop).
 
-| Route            | Purpose                                                                                   |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| `/timer`         | Active session                                                                            |
-| `/dashboard`     | Home overview                                                                             |
-| `/logs`          | Chronological time entries                                                                |
-| `/insights`      | Analytics                                                                                 |
-| `/settings`      | Preferences, profile, language, activity types                                            |
-| `/projects`      | Project management                                                                        |
-| `/projects/[id]` | Per-project time dossier                                                                  |
-| `/login`         | Sign in / register / forgot password (no app chrome)                                      |
-| _(no route)_     | Chrome-less error card (404 / 5xx)                                                        |
+| Route            | Purpose                                              |
+| ---------------- | ---------------------------------------------------- |
+| `/timer`         | Active session                                       |
+| `/dashboard`     | Home overview                                        |
+| `/logs`          | Chronological time entries                           |
+| `/insights`      | Analytics                                            |
+| `/settings`      | Preferences, profile, language, activity types       |
+| `/projects`      | Project management                                   |
+| `/projects/[id]` | Per-project time dossier                             |
+| `/login`         | Sign in / register / forgot password (no app chrome) |
+| _(no route)_     | Chrome-less error card (404 / 5xx)                   |
 
 ---
 
@@ -29,9 +29,9 @@ Each primary route is one responsive page (mobile + desktop).
 
 ### Desktop
 
-- Fixed left **sidebar** (~240px): brand, primary nav, session chip (idle = “Start New Session”; live = status + elapsed + project/note), profile footer
+- Fixed left **sidebar** (~240px): brand, primary nav (when a session is live, the **Timer** row shows the live dot and ticking clock inline, with project/note on hover — no separate chip above the nav so menu items never shift), profile footer
 - Main content offset by sidebar width
-- Collapsible to a 72px **icon rail** (click the sidebar's right border, where a handle appears on hover level with the logo, or ⌘B / Ctrl+B). The rail keeps every control: session tile (live dot + elapsed, or a play button), nav icons, Commands, avatar; labels show as tooltips. Remembered per device
+- Collapsible to a 72px **icon rail** (click the sidebar's right border, where a handle appears on hover level with the logo, or ⌘B / Ctrl+B). The rail keeps every control: nav icons (with a live dot on Timer while a session runs), Commands, avatar; labels and live session details show as tooltips. Remembered per device
 
 ### Mobile
 
@@ -86,17 +86,17 @@ Each screen renders `PageTitle` (`{page} · Vynno`). While a session is live the
 3. Today’s Summary mini stats
 4. Recent Tasks list with restart
 
-| State  | UI                                                        |
-| ------ | --------------------------------------------------------- |
-| Idle   | Empty or last note; Start (or Start New Session from nav) |
-| Active | Pulsing border/status; live clock; Stop                   |
+| State  | UI                                      |
+| ------ | --------------------------------------- |
+| Idle   | Empty or last note; Start               |
+| Active | Pulsing border/status; live clock; Stop |
 
 Not built on this screen: desktop Quick Command panel. See [open.md](./open.md).
 
 ### 3.2 Dashboard (`/dashboard`)
 
 1. **Today’s Total** — monospaced duration + delta vs yesterday (not a live-session indicator)
-2. **Current Focus** — title, live timer, optional ticket. Idle: copy + **Go to Timer** link (sidebar **Start New Session** is the primary start). Live: secondary Stop, open-in-Timer control
+2. **Current Focus** — title, live timer, optional ticket. Idle: copy + **Go to Timer** link. Live: secondary Stop, open-in-Timer control
 3. **Active Projects** — horizontal cards: color, name, optional progress %, week hours → `/projects/[id]`
 4. **Weekly Overview** — bar chart Mon–Sun. Empty week: “Not enough data yet”. Sub-hour week: Y axis in minutes
 5. **Recent Logs** — compact list + restart (disabled while live). On mobile this block sits after Current Focus, before Active Projects / Weekly Overview
@@ -162,7 +162,7 @@ Rules: [domain-model.md](./domain-model.md) §4.1.
 Time dossier for one project. Not a seventh nav item — Projects stays highlighted (`/projects/*`).
 
 1. Header: back, color, name, code, archived/live badge. Idle/archived subtitle is last-logged (or “No sessions yet.”). While live, the subtitle is omitted — ACTIVE NOW is the status.
-2. Actions: Week / Month / All / Custom, Start session (or Open timer), Edit, Archive / Restore. Idle: dossier **Start session** is the only primary start; the sidebar Start chip is hidden (same idea as hiding it on Timer). Live: sidebar chip stays; CTA is Open timer.
+2. Actions: Week / Month / All / Custom, Start session (or Open timer), Edit, Archive / Restore. Idle: dossier **Start session** is the single primary start. Live: CTA is Open timer.
 3. KPI cards: period total, daily average, share of period hours. Mobile is 2+1 (share full width); desktop is three columns.
 4. Period hours bar + time-by-activity bars. Mobile: shorter hours chart (`h-48`) so Activity peeks above the fold; Activity height follows content. Desktop `lg`: the two charts share a row.
 5. Entries: search, activity filter (same chip as `/logs`, no project picker, no date chip), Entries | Grouped layout. Date-grouped rows only when that day has visible entries; live session uses an In progress header like `/logs`. Grouped merges same-ticket sessions. The list uses the same Week / Month / All / Custom window as the KPIs and charts. Custom uses the same From / To dialog as Insights (span ≤ 366 days).

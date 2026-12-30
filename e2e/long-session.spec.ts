@@ -73,6 +73,7 @@ test.describe('long session reminder', () => {
 		await expectDate(finished, local);
 
 		await dialog.getByRole('button', { name: 'Stop session' }).click();
+		await expect(dialog).toBeHidden();
 		await expect(page.getByTestId('timer-status')).toHaveText('IDLE');
 		await expect(page.getByTestId('long-session-notice')).toHaveCount(0);
 
